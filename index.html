@@ -20,15 +20,15 @@
     
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #ff2a5f 0%, #ff7e40 100%);
-            --primary-color: #ff2a5f;
-            --secondary-color: #ff7e40;
+            --primary-gradient: linear-gradient(90deg, #ec4899 0%, #f97316 100%);
+            --primary-color: #ec4899;
+            --secondary-color: #f97316;
             --text-main: #0f172a;
             --text-muted: #64748b;
             --bg-body: #0b0f19;
             --card-bg: rgba(23, 29, 43, 0.75);
             --border-color: rgba(255, 255, 255, 0.08);
-            --transition-speed: 0.3s;
+            --transition-speed: 0.25s;
         }
 
         * {
@@ -41,8 +41,8 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-body);
             background-image: 
-                radial-gradient(at 0% 0%, rgba(255, 42, 95, 0.15) 0px, transparent 40%),
-                radial-gradient(at 100% 100%, rgba(255, 126, 64, 0.15) 0px, transparent 40%);
+                radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.12) 0px, transparent 40%),
+                radial-gradient(at 100% 100%, rgba(249, 115, 22, 0.12) 0px, transparent 40%);
             color: #f1f5f9;
             min-height: 100vh;
             display: flex;
@@ -107,10 +107,30 @@
             letter-spacing: 0.2px;
         }
 
+        /* Normal flex-wrap group */
         .options-group {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+        }
+
+        /* Horizontal scrollable group to handle mobile overflow */
+        .options-group.scrollable {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 6px;
+            scrollbar-width: none; /* Hide scrollbar Firefox */
+            -ms-overflow-style: none;  /* Hide scrollbar IE/Edge */
+        }
+
+        .options-group.scrollable::-webkit-scrollbar {
+            display: none; /* Hide scrollbar Chrome/Safari */
+        }
+
+        .options-group.scrollable .btn-option {
+            flex-shrink: 0;
         }
 
         .btn-option {
@@ -118,8 +138,8 @@
             align-items: center;
             padding: 10px 18px;
             border-radius: 9999px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(30, 41, 59, 0.5); /* bg-slate-800/50 */
             color: #cbd5e1;
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 0.85rem;
@@ -131,17 +151,18 @@
         }
 
         .btn-option:hover {
-            border-color: var(--primary-color);
+            border-color: rgba(236, 72, 153, 0.4);
             color: #ffffff;
-            background: rgba(255, 42, 95, 0.08);
+            background: rgba(30, 41, 59, 0.7);
             transform: translateY(-2px);
         }
 
+        /* Active buttons with customized gradient and shadow */
         .btn-option.active {
             background: var(--primary-gradient);
             color: #ffffff;
             border-color: transparent;
-            box-shadow: 0 4px 15px rgba(255, 42, 95, 0.35);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
             transform: translateY(0);
         }
 
@@ -180,8 +201,8 @@
 
         .input-custom:focus {
             border-color: var(--primary-color);
-            background: rgba(255, 42, 95, 0.05);
-            box-shadow: 0 0 12px rgba(255, 42, 95, 0.2);
+            background: rgba(236, 72, 153, 0.05);
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.2);
         }
 
         /* Action button */
@@ -196,7 +217,7 @@
             font-weight: 700;
             border: none;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(255, 42, 95, 0.25);
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.25);
             transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
             letter-spacing: 0.5px;
             text-transform: uppercase;
@@ -205,40 +226,56 @@
 
         .btn-generate:hover {
             transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(255, 42, 95, 0.35);
+            box-shadow: 0 15px 30px rgba(236, 72, 153, 0.35);
         }
 
         .btn-generate:active {
             transform: translateY(1px);
-            box-shadow: 0 6px 15px rgba(255, 42, 95, 0.2);
+            box-shadow: 0 6px 15px rgba(236, 72, 153, 0.2);
+        }
+
+        /* Transitions wrappers */
+        .card-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn var(--transition-speed) ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Suggestions block */
         .results-container {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease-out;
-            opacity: 0;
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
 
-        .results-container.visible {
-            max-height: 1000px;
-            opacity: 1;
-            margin-top: 8px;
-        }
-
+        /* AI Advice Box with border gradient effect */
         .ai-advice-box {
-            border-left: 3px solid var(--primary-color);
-            padding-left: 16px;
-            background: rgba(255, 255, 255, 0.02);
-            padding-top: 12px;
-            padding-bottom: 12px;
-            border-radius: 0 12px 12px 0;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            border-left-width: 4px;
+            background: rgba(30, 41, 59, 0.8); /* bg-slate-800/80 */
+            border: 1px solid transparent;
+            background-image: linear-gradient(rgba(30, 41, 59, 0.8), rgba(30, 41, 59, 0.8)), var(--primary-gradient);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            padding: 18px 20px;
+            border-radius: 18px;
         }
 
         .ai-advice-title {
@@ -253,7 +290,7 @@
         .ai-advice-content {
             font-size: 0.9rem;
             line-height: 1.6;
-            color: #cbd5e1;
+            color: #e2e8f0;
         }
 
         .items-list {
@@ -276,7 +313,7 @@
         .item-card:hover {
             transform: translateY(-3px);
             background: rgba(255, 255, 255, 0.04);
-            border-color: rgba(255, 42, 95, 0.25);
+            border-color: rgba(236, 72, 153, 0.25);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
         }
 
@@ -284,6 +321,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            padding-right: 12px;
         }
 
         .item-type {
@@ -298,6 +336,7 @@
             font-size: 0.95rem;
             font-weight: 600;
             color: #f8fafc;
+            line-height: 1.4;
         }
 
         .shopee-link {
@@ -325,6 +364,29 @@
             transform: translateY(0);
         }
 
+        /* Secondary actions */
+        .btn-back {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            text-align: center;
+            margin-top: 10px;
+            outline: none;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
         /* Footer */
         footer {
             text-align: center;
@@ -333,6 +395,42 @@
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding-top: 20px;
             margin-top: 8px;
+        }
+
+        /* Responsive adjustments for popular mobile devices */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .app-card {
+                padding: 24px 16px;
+                border-radius: 20px;
+                gap: 20px;
+            }
+            h1 {
+                font-size: 2.1rem;
+            }
+            .subtitle {
+                font-size: 0.85rem;
+            }
+            .btn-option {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            .input-custom {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+            .ai-advice-box {
+                padding: 14px 16px;
+            }
+            .item-card {
+                padding: 14px 16px;
+            }
+            .shopee-link {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
         }
     </style>
 </head>
@@ -345,108 +443,118 @@
             <p class="subtitle">Phối đồ chuẩn gu, tự tin xuống phố</p>
         </header>
 
-        <!-- BỘ LỌC CHỌN -->
-        <!-- Bước 1 -->
-        <div class="form-section">
-            <label class="section-label">1. Hôm nay bạn đi đâu?</label>
-            <div class="options-group">
-                <button class="btn-option location-btn" data-value="cafe">☕ Cà phê</button>
-                <button class="btn-option location-btn" data-value="wedding">💃 Đám cưới</button>
-                <button class="btn-option location-btn" data-value="work">🏢 Đi làm</button>
-                <button class="btn-option location-btn" data-value="travel">✈️ Du lịch</button>
-            </div>
-        </div>
-
-        <!-- Bước 2 -->
-        <div class="form-section">
-            <label class="section-label">2. Dáng người / Khuyết điểm cần che?</label>
-            <div class="options-group">
-                <button class="btn-option body-btn" data-value="short">📐 Nấm lùn</button>
-                <button class="btn-option body-btn" data-value="belly">🤰 Mập bụng</button>
-                <button class="btn-option body-btn" data-value="pear">🍓 Dáng quả lê</button>
-                <button class="btn-option body-btn" data-value="thin">🕴️ Thân hình gầy</button>
-            </div>
-        </div>
-
-        <!-- Bước 3 -->
-        <div class="form-section">
-            <label class="section-label">3. Phong cách hướng tới?</label>
-            <div class="options-group">
-                <button class="btn-option style-btn" data-value="boss">💼 Tổng tài</button>
-                <button class="btn-option style-btn" data-value="princess">👑 Công chúa</button>
-                <button class="btn-option style-btn" data-value="elegant">✨ Sang chảnh</button>
-                <button class="btn-option style-btn" data-value="vintage">🧸 Cổ điển</button>
-            </div>
-        </div>
-
-        <!-- Bước 4 (NEW) -->
-        <div class="form-section">
-            <label class="section-label">4. Tông màu chủ đạo?</label>
-            <div class="options-group">
-                <button class="btn-option color-btn" data-value="pastel">
-                    <span class="color-dot-group">
-                        <span class="color-dot" style="background-color: #ffd1dc;"></span>
-                        <span class="color-dot" style="background-color: #aed9e0;"></span>
-                        <span class="color-dot" style="background-color: #faf0d7;"></span>
-                    </span>
-                    Pastel
-                </button>
-                <button class="btn-option color-btn" data-value="neutral">
-                    <span class="color-dot-group">
-                        <span class="color-dot" style="background-color: #d7ccc8;"></span>
-                        <span class="color-dot" style="background-color: #f5f5dc;"></span>
-                        <span class="color-dot" style="background-color: #a1887f;"></span>
-                    </span>
-                    Trung tính
-                </button>
-                <button class="btn-option color-btn" data-value="monochrome">
-                    <span class="color-dot-group">
-                        <span class="color-dot" style="background-color: #000000;"></span>
-                        <span class="color-dot" style="background-color: #ffffff; border: 1px solid rgba(255,255,255,0.2);"></span>
-                        <span class="color-dot" style="background-color: #9e9e9e;"></span>
-                    </span>
-                    Tối giản
-                </button>
-                <button class="btn-option color-btn" data-value="vibrant">
-                    <span class="color-dot-group">
-                        <span class="color-dot" style="background-color: #ff3d00;"></span>
-                        <span class="color-dot" style="background-color: #ffea00;"></span>
-                        <span class="color-dot" style="background-color: #00e676;"></span>
-                    </span>
-                    Rực rỡ
-                </button>
-                <button class="btn-option color-btn" data-value="warm">
-                    <span class="color-dot-group">
-                        <span class="color-dot" style="background-color: #b71c1c;"></span>
-                        <span class="color-dot" style="background-color: #e65100;"></span>
-                        <span class="color-dot" style="background-color: #f57f17;"></span>
-                    </span>
-                    Trầm ấm
-                </button>
-            </div>
-        </div>
-
-        <!-- Bước 5 -->
-        <div class="form-section">
-            <label class="section-label">5. Yêu cầu riêng / Nhập tay tự do</label>
-            <input type="text" id="custom-style-input" class="input-custom" placeholder="Ví dụ: tone màu đen, cá tính, năng động...">
-        </div>
-
-        <!-- NÚT AI GENERATE -->
-        <button id="generate-btn" class="btn-generate">
-            ✨ GỢI Ý OUTFIT CHO TÔI
-        </button>
-
-        <!-- KẾT QUẢ (Mặc định ẩn, sẽ hiện sau khi nhấn nút) -->
-        <div id="results-container" class="results-container">
-            <div class="ai-advice-box">
-                <p class="ai-advice-title">Lời khuyên của AI</p>
-                <p id="ai-advice-text" class="ai-advice-content">Nên chọn váy cạp cao để giấu bụng, kết hợp cổ chữ V để kéo dài phần thân trên trông thon gọn hơn.</p>
+        <!-- PANEL CHỌN (FILTER PANEL) -->
+        <div id="filter-panel" class="card-panel fade-in">
+            <!-- Bước 1 -->
+            <div class="form-section">
+                <label class="section-label">1. Hôm nay bạn đi đâu?</label>
+                <div class="options-group">
+                    <button class="btn-option location-btn" data-value="cafe">☕ Cà phê</button>
+                    <button class="btn-option location-btn" data-value="wedding">💃 Đám cưới</button>
+                    <button class="btn-option location-btn" data-value="work">🏢 Đi làm</button>
+                    <button class="btn-option location-btn" data-value="travel">✈️ Du lịch</button>
+                </div>
             </div>
 
-            <!-- Danh sách items -->
-            <div id="items-list-container" class="items-list">
-                <!-- Sẽ được thêm bằng JS -->
+            <!-- Bước 2 (Multi-select) -->
+            <div class="form-section">
+                <label class="section-label">2. Dáng người / Khuyết điểm cần che? (Chọn nhiều)</label>
+                <div class="options-group">
+                    <button class="btn-option body-btn" data-value="short">📐 Nấm lùn</button>
+                    <button class="btn-option body-btn" data-value="belly">🤰 Mập bụng</button>
+                    <button class="btn-option body-btn" data-value="pear">🍓 Dáng quả lê</button>
+                    <button class="btn-option body-btn" data-value="thin">🕴️ Thân hình gầy</button>
+                </div>
+            </div>
+
+            <!-- Bước 3 -->
+            <div class="form-section">
+                <label class="section-label">3. Phong cách hướng tới?</label>
+                <div class="options-group">
+                    <button class="btn-option style-btn" data-value="boss">💼 Tổng tài</button>
+                    <button class="btn-option style-btn" data-value="princess">👑 Công chúa</button>
+                    <button class="btn-option style-btn" data-value="elegant">✨ Sang chảnh</button>
+                    <button class="btn-option style-btn" data-value="vintage">🧸 Cổ điển</button>
+                </div>
+            </div>
+
+            <!-- Bước 4 (Scrollable) -->
+            <div class="form-section">
+                <label class="section-label">4. Tông màu chủ đạo?</label>
+                <div class="options-group scrollable">
+                    <button class="btn-option color-btn" data-value="pastel">
+                        <span class="color-dot-group">
+                            <span class="color-dot" style="background-color: #ffd1dc;"></span>
+                            <span class="color-dot" style="background-color: #aed9e0;"></span>
+                            <span class="color-dot" style="background-color: #faf0d7;"></span>
+                        </span>
+                        Pastel
+                    </button>
+                    <button class="btn-option color-btn" data-value="neutral">
+                        <span class="color-dot-group">
+                            <span class="color-dot" style="background-color: #d7ccc8;"></span>
+                            <span class="color-dot" style="background-color: #f5f5dc;"></span>
+                            <span class="color-dot" style="background-color: #a1887f;"></span>
+                        </span>
+                        Trung tính
+                    </button>
+                    <button class="btn-option color-btn" data-value="monochrome">
+                        <span class="color-dot-group">
+                            <span class="color-dot" style="background-color: #000000;"></span>
+                            <span class="color-dot" style="background-color: #ffffff; border: 1px solid rgba(255,255,255,0.2);"></span>
+                            <span class="color-dot" style="background-color: #9e9e9e;"></span>
+                        </span>
+                        Tối giản
+                    </button>
+                    <button class="btn-option color-btn" data-value="vibrant">
+                        <span class="color-dot-group">
+                            <span class="color-dot" style="background-color: #ff3d00;"></span>
+                            <span class="color-dot" style="background-color: #ffea00;"></span>
+                            <span class="color-dot" style="background-color: #00e676;"></span>
+                        </span>
+                        Rực rỡ
+                    </button>
+                    <button class="btn-option color-btn" data-value="warm">
+                        <span class="color-dot-group">
+                            <span class="color-dot" style="background-color: #b71c1c;"></span>
+                            <span class="color-dot" style="background-color: #e65100;"></span>
+                            <span class="color-dot" style="background-color: #f57f17;"></span>
+                        </span>
+                        Trầm ấm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 5 -->
+            <div class="form-section">
+                <label class="section-label">5. Yêu cầu riêng / Nhập tay tự do</label>
+                <input type="text" id="custom-style-input" class="input-custom" placeholder="Ví dụ: tone màu đen, cá tính, năng động...">
+            </div>
+
+            <!-- NÚT KÍCH HOẠT -->
+            <button id="generate-btn" class="btn-generate">
+                ✨ GỢI Ý OUTFIT CHO TÔI
+            </button>
+        </div>
+
+        <!-- PANEL KẾT QUẢ (RESULT PANEL) -->
+        <div id="result-panel" class="card-panel hidden">
+            <div class="results-container">
+                <!-- AI Advice Box -->
+                <div class="ai-advice-box">
+                    <p class="ai-advice-title">Lời khuyên của AI</p>
+                    <p id="ai-advice-text" class="ai-advice-content"></p>
+                </div>
+
+                <!-- Danh sách items -->
+                <div id="items-list-container" class="items-list">
+                    <!-- Được thêm động bằng Javascript -->
+                </div>
+
+                <!-- Nút quay lại điều chỉnh bộ lọc -->
+                <button id="back-btn" class="btn-back">
+                    🔄 Thay đổi lựa chọn bộ lọc
+                </button>
             </div>
         </div>
 
@@ -635,9 +743,9 @@
 
         // State initialization
         let selectedLocation = 'wedding'; 
-        let selectedBody = 'belly'; 
+        let selectedBodies = ['belly']; // default multi-select: belly
         let selectedStyle = 'elegant'; 
-        let selectedColor = 'pastel'; // default select Pastel
+        let selectedColor = 'pastel'; 
 
         // Query elements
         const locationButtons = document.querySelectorAll('.location-btn');
@@ -646,11 +754,15 @@
         const colorButtons = document.querySelectorAll('.color-btn');
         const customInput = document.getElementById('custom-style-input');
         const generateBtn = document.getElementById('generate-btn');
-        const resultsContainer = document.getElementById('results-container');
+        const backBtn = document.getElementById('back-btn');
+        
+        const filterPanel = document.getElementById('filter-panel');
+        const resultPanel = document.getElementById('result-panel');
+        
         const aiAdviceText = document.getElementById('ai-advice-text');
         const itemsListContainer = document.getElementById('items-list-container');
 
-        // Setup Location Click Handler
+        // Setup Location Click Handler (Single-select)
         locationButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 locationButtons.forEach(b => b.classList.remove('active'));
@@ -659,16 +771,23 @@
             });
         });
 
-        // Setup Body Click Handler
+        // Setup Body Click Handler (Multi-select)
         bodyButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                bodyButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                selectedBody = btn.dataset.value;
+                const val = btn.dataset.value;
+                if (selectedBodies.includes(val)) {
+                    // Remove if exists
+                    selectedBodies = selectedBodies.filter(v => v !== val);
+                    btn.classList.remove('active');
+                } else {
+                    // Add if not exists
+                    selectedBodies.push(val);
+                    btn.classList.add('active');
+                }
             });
         });
 
-        // Setup Style Click Handler
+        // Setup Style Click Handler (Single-select)
         styleButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 styleButtons.forEach(b => b.classList.remove('active'));
@@ -677,7 +796,7 @@
             });
         });
 
-        // Setup Color Click Handler
+        // Setup Color Click Handler (Single-select)
         colorButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 colorButtons.forEach(b => b.classList.remove('active'));
@@ -686,33 +805,70 @@
             });
         });
 
-        // Generate recommendations
-        generateBtn.addEventListener('click', () => {
-            const recommendation = outfitDatabase[selectedLocation]?.[selectedBody];
-            if (!recommendation) return;
+        // Affiliate URL Generator with your ID
+        function generateAffiliateUrl(keyword) {
+            const affiliateId = "opsocompany-22"; // Mã affiliate ID của bạn
+            return `https://shopee.vn/search?keyword=${encodeURIComponent(keyword)}&smtt=${affiliateId}`;
+        }
 
+        // Generate recommendations (Instant calculation)
+        function calculateRecommendations() {
             const styleInfo = styleDatabase[selectedStyle];
             const colorInfo = colorDatabase[selectedColor];
             const customVal = customInput.value.trim();
 
-            // Build Advice text
-            let finalAdvice = recommendation.advice;
+            let finalAdvice = "";
+            let combinedItems = [];
+            let seenItemKeys = new Set();
+
+            // Handle multi-select merging logic
+            if (selectedBodies.length === 0) {
+                finalAdvice = "Hãy chọn ít nhất một khuyết điểm hoặc dáng người để AI đưa ra lời khuyên tối ưu nhất.";
+                combinedItems = [
+                    { type: 'Áo lẻ', name: 'Áo thun phom rộng basic thanh lịch', keyword: 'áo thun phom rộng basic' },
+                    { type: 'Quần/Váy', name: 'Quần jeans suông đứng basic', keyword: 'quần jeans ống suông đứng' }
+                ];
+            } else {
+                selectedBodies.forEach((bodyKey, index) => {
+                    const recommendation = outfitDatabase[selectedLocation]?.[bodyKey];
+                    if (recommendation) {
+                        if (index === 0) {
+                            finalAdvice += recommendation.advice;
+                        } else {
+                            // Smoothly join advice sentences
+                            finalAdvice += " Ngoài ra, " + recommendation.advice.charAt(0).toLowerCase() + recommendation.advice.slice(1);
+                        }
+
+                        recommendation.items.forEach(item => {
+                            const itemKey = `${item.type}-${item.name}`;
+                            if (!seenItemKeys.has(itemKey)) {
+                                seenItemKeys.add(itemKey);
+                                combinedItems.push(item);
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Append style info
             if (styleInfo) {
                 finalAdvice += ` Bộ trang phục được tinh chỉnh ${styleInfo.adviceSuffix}.`;
             }
+            // Append color info
             if (colorInfo) {
                 finalAdvice += ` Kết hợp cùng ${colorInfo.name} làm chủ đạo.`;
             }
+            // Append custom input value
             if (customVal) {
                 finalAdvice += ` Tích hợp thêm yêu cầu cá nhân của bạn: "${customVal}".`;
             }
 
-            // Update Advice
+            // Update DOM elements
             aiAdviceText.textContent = finalAdvice;
 
-            // Clear and build new items list
+            // Clear and rebuild items list
             itemsListContainer.innerHTML = '';
-            recommendation.items.forEach(item => {
+            combinedItems.forEach(item => {
                 let displayItemName = item.name;
                 let searchKeyword = item.keyword;
 
@@ -727,7 +883,7 @@
                     searchKeyword += ` ${customVal}`;
                 }
 
-                const shopeeSearchUrl = `https://shopee.vn/search?keyword=${encodeURIComponent(searchKeyword)}`;
+                const affiliateShopeeUrl = generateAffiliateUrl(searchKeyword);
                 
                 const card = document.createElement('div');
                 card.className = 'item-card';
@@ -736,27 +892,43 @@
                         <span class="item-type">${item.type}</span>
                         <span class="item-name">${displayItemName}</span>
                     </div>
-                    <a href="${shopeeSearchUrl}" target="_blank" class="shopee-link">Mua Shopee 🛒</a>
+                    <a href="${affiliateShopeeUrl}" target="_blank" class="shopee-link">Săn Deal Hot 🛒</a>
                 `;
                 itemsListContainer.appendChild(card);
             });
+        }
 
-            // Smooth reveal
-            resultsContainer.classList.add('visible');
+        // Toggle panel flow (instant transition)
+        generateBtn.addEventListener('click', () => {
+            calculateRecommendations();
             
-            // Auto scroll to results smoothly
-            setTimeout(() => {
-                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
+            // Toggle panels
+            filterPanel.classList.add('hidden');
+            resultPanel.classList.remove('hidden');
+            
+            // Smoothly scroll back to top of the card
+            document.querySelector('.app-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
-        // Automatically trigger initially to render default selection
+        // Go back button flow
+        backBtn.addEventListener('click', () => {
+            resultPanel.classList.add('hidden');
+            filterPanel.classList.remove('hidden');
+            
+            document.querySelector('.app-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Automatically configure active state buttons and initial values on load
         document.addEventListener('DOMContentLoaded', () => {
+            // Apply single-select active states
             document.querySelector(`.location-btn[data-value="${selectedLocation}"]`)?.classList.add('active');
-            document.querySelector(`.body-btn[data-value="${selectedBody}"]`)?.classList.add('active');
             document.querySelector(`.style-btn[data-value="${selectedStyle}"]`)?.classList.add('active');
             document.querySelector(`.color-btn[data-value="${selectedColor}"]`)?.classList.add('active');
-            generateBtn.click();
+
+            // Apply multi-select active states
+            selectedBodies.forEach(val => {
+                document.querySelector(`.body-btn[data-value="${val}"]`)?.classList.add('active');
+            });
         });
     </script>
 </body>
