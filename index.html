@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outfit.AI - Gợi ý phối đồ thông minh</title>
+    <!-- Google Fonts: Import Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff2a5f 0%, #ff7e40 100%);
+            --primary-color: #ff2a5f;
+            --secondary-color: #ff7e40;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-body: #0b0f19;
+            --card-bg: rgba(23, 29, 43, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 42, 95, 0.15) 0px, transparent 40%),
+                radial-gradient(at 100% 100%, rgba(255, 126, 64, 0.15) 0px, transparent 40%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Glassmorphic card container */
+        .app-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 36px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            z-index: 10;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Form sections */
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            letter-spacing: 0.2px;
+        }
+
+        .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-option {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 18px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: #cbd5e1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            user-select: none;
+        }
+
+        .btn-option:hover {
+            border-color: var(--primary-color);
+            color: #ffffff;
+            background: rgba(255, 42, 95, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .btn-option.active {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(255, 42, 95, 0.35);
+            transform: translateY(0);
+        }
+
+        /* Color selection details */
+        .color-dot-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-right: 8px;
+        }
+
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Custom Input */
+        .input-custom {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .input-custom::placeholder {
+            color: #64748b;
+        }
+
+        .input-custom:focus {
+            border-color: var(--primary-color);
+            background: rgba(255, 42, 95, 0.05);
+            box-shadow: 0 0 12px rgba(255, 42, 95, 0.2);
+        }
+
+        /* Action button */
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 42, 95, 0.25);
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(255, 42, 95, 0.35);
+        }
+
+        .btn-generate:active {
+            transform: translateY(1px);
+            box-shadow: 0 6px 15px rgba(255, 42, 95, 0.2);
+        }
+
+        /* Suggestions block */
+        .results-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease-out;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .results-container.visible {
+            max-height: 1000px;
+            opacity: 1;
+            margin-top: 8px;
+        }
+
+        .ai-advice-box {
+            border-left: 3px solid var(--primary-color);
+            padding-left: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            padding-top: 12px;
+            padding-bottom: 12px;
+            border-radius: 0 12px 12px 0;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-left-width: 4px;
+        }
+
+        .ai-advice-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #ff3e6c;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .ai-advice-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            transition: all var(--transition-speed);
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 42, 95, 0.25);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .item-type {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .item-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .shopee-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #ff5722 0%, #ff7a45 100%);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all var(--transition-speed);
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.2);
+        }
+
+        .shopee-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 87, 34, 0.35);
+        }
+
+        .shopee-link:active {
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 20px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-card">
+        <!-- HEADER -->
+        <header>
+            <h1>OUTFIT.AI</h1>
+            <p class="subtitle">Phối đồ chuẩn gu, tự tin xuống phố</p>
+        </header>
+
+        <!-- BỘ LỌC CHỌN -->
+        <!-- Bước 1 -->
+        <div class="form-section">
+            <label class="section-label">1. Hôm nay bạn đi đâu?</label>
+            <div class="options-group">
+                <button class="btn-option location-btn" data-value="cafe">☕ Cà phê</button>
+                <button class="btn-option location-btn" data-value="wedding">💃 Đám cưới</button>
+                <button class="btn-option location-btn" data-value="work">🏢 Đi làm</button>
+                <button class="btn-option location-btn" data-value="travel">✈️ Du lịch</button>
+            </div>
+        </div>
+
+        <!-- Bước 2 -->
+        <div class="form-section">
+            <label class="section-label">2. Dáng người / Khuyết điểm cần che?</label>
+            <div class="options-group">
+                <button class="btn-option body-btn" data-value="short">📐 Nấm lùn</button>
+                <button class="btn-option body-btn" data-value="belly">🤰 Mập bụng</button>
+                <button class="btn-option body-btn" data-value="pear">🍓 Dáng quả lê</button>
+                <button class="btn-option body-btn" data-value="thin">🕴️ Thân hình gầy</button>
+            </div>
+        </div>
+
+        <!-- Bước 3 -->
+        <div class="form-section">
+            <label class="section-label">3. Phong cách hướng tới?</label>
+            <div class="options-group">
+                <button class="btn-option style-btn" data-value="boss">💼 Tổng tài</button>
+                <button class="btn-option style-btn" data-value="princess">👑 Công chúa</button>
+                <button class="btn-option style-btn" data-value="elegant">✨ Sang chảnh</button>
+                <button class="btn-option style-btn" data-value="vintage">🧸 Cổ điển</button>
+            </div>
+        </div>
+
+        <!-- Bước 4 (NEW) -->
+        <div class="form-section">
+            <label class="section-label">4. Tông màu chủ đạo?</label>
+            <div class="options-group">
+                <button class="btn-option color-btn" data-value="pastel">
+                    <span class="color-dot-group">
+                        <span class="color-dot" style="background-color: #ffd1dc;"></span>
+                        <span class="color-dot" style="background-color: #aed9e0;"></span>
+                        <span class="color-dot" style="background-color: #faf0d7;"></span>
+                    </span>
+                    Pastel
+                </button>
+                <button class="btn-option color-btn" data-value="neutral">
+                    <span class="color-dot-group">
+                        <span class="color-dot" style="background-color: #d7ccc8;"></span>
+                        <span class="color-dot" style="background-color: #f5f5dc;"></span>
+                        <span class="color-dot" style="background-color: #a1887f;"></span>
+                    </span>
+                    Trung tính
+                </button>
+                <button class="btn-option color-btn" data-value="monochrome">
+                    <span class="color-dot-group">
+                        <span class="color-dot" style="background-color: #000000;"></span>
+                        <span class="color-dot" style="background-color: #ffffff; border: 1px solid rgba(255,255,255,0.2);"></span>
+                        <span class="color-dot" style="background-color: #9e9e9e;"></span>
+                    </span>
+                    Tối giản
+                </button>
+                <button class="btn-option color-btn" data-value="vibrant">
+                    <span class="color-dot-group">
+                        <span class="color-dot" style="background-color: #ff3d00;"></span>
+                        <span class="color-dot" style="background-color: #ffea00;"></span>
+                        <span class="color-dot" style="background-color: #00e676;"></span>
+                    </span>
+                    Rực rỡ
+                </button>
+                <button class="btn-option color-btn" data-value="warm">
+                    <span class="color-dot-group">
+                        <span class="color-dot" style="background-color: #b71c1c;"></span>
+                        <span class="color-dot" style="background-color: #e65100;"></span>
+                        <span class="color-dot" style="background-color: #f57f17;"></span>
+                    </span>
+                    Trầm ấm
+                </button>
+            </div>
+        </div>
+
+        <!-- Bước 5 -->
+        <div class="form-section">
+            <label class="section-label">5. Yêu cầu riêng / Nhập tay tự do</label>
+            <input type="text" id="custom-style-input" class="input-custom" placeholder="Ví dụ: tone màu đen, cá tính, năng động...">
+        </div>
+
+        <!-- NÚT AI GENERATE -->
+        <button id="generate-btn" class="btn-generate">
+            ✨ GỢI Ý OUTFIT CHO TÔI
+        </button>
+
+        <!-- KẾT QUẢ (Mặc định ẩn, sẽ hiện sau khi nhấn nút) -->
+        <div id="results-container" class="results-container">
+            <div class="ai-advice-box">
+                <p class="ai-advice-title">Lời khuyên của AI</p>
+                <p id="ai-advice-text" class="ai-advice-content">Nên chọn váy cạp cao để giấu bụng, kết hợp cổ chữ V để kéo dài phần thân trên trông thon gọn hơn.</p>
+            </div>
+
+            <!-- Danh sách items -->
+            <div id="items-list-container" class="items-list">
+                <!-- Sẽ được thêm bằng JS -->
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            &copy; 2026 Outfit.AI. Hệ thống gợi ý mua sắm tự động.
+        </footer>
+    </div>
+
+    <script>
+        // Suggestions database for outfit recommendations
+        const outfitDatabase = {
+            'cafe': {
+                'short': {
+                    advice: 'Lựa chọn quần short hoặc chân váy ngắn cạp cao kết hợp với áo croptop sẽ tạo cảm giác đôi chân dài và thon gọn hơn.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo thun croptop ôm dáng năng động', keyword: 'áo croptop ôm' },
+                        { type: 'Quần/Váy', name: 'Quần short jeans cạp cao rách gấu', keyword: 'quần short jean cạp cao' }
+                    ]
+                },
+                'belly': {
+                    advice: 'Chọn dáng áo babydoll thoải mái hoặc sơ mi dáng rộng kết hợp quần ống suông để giấu khéo léo phần bụng dưới.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo babydoll voan tơ dáng xòe', keyword: 'áo babydoll nữ' },
+                        { type: 'Quần/Váy', name: 'Quần tây ống suông cạp cao đứng phom', keyword: 'quần ống suông cạp cao' }
+                    ]
+                },
+                'pear': {
+                    advice: 'Tập trung sự chú ý vào phần thân trên với áo trễ vai cách điệu, kết hợp chân váy chữ A dáng dài che hông và đùi to.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo kiểu trễ vai bèo nhún tiểu thư', keyword: 'áo trễ vai nữ' },
+                        { type: 'Quần/Váy', name: 'Chân váy xòe chữ A dáng dài thanh lịch', keyword: 'chân váy chữ A dáng dài' }
+                    ]
+                },
+                'thin': {
+                    advice: 'Lựa chọn các tông màu sáng, họa tiết sọc ngang hoặc chất liệu dệt kim dầy dặn giúp tạo hiệu ứng đầy đặn, khỏe khoắn.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo thun polo dệt kim sọc ngang retro', keyword: 'áo thun polo sọc ngang' },
+                        { type: 'Quần/Váy', name: 'Quần jeans baggy denim sáng màu', keyword: 'quần jeans baggy' }
+                    ]
+                }
+            },
+            'wedding': {
+                'short': {
+                    advice: 'Một chiếc đầm chữ A ngắn trên đầu gối có nhấn eo cao, kết hợp giày cao gót màu nude là bí quyết hack dáng lý tưởng nhất.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm Tafta chữ A dáng ngắn sang trọng', keyword: 'đầm tafta chữ A dáng ngắn' },
+                        { type: 'Phụ kiện', name: 'Giày cao gót mũi nhọn da bóng màu nude', keyword: 'giày cao gót mũi nhọn nude' }
+                    ]
+                },
+                'belly': {
+                    advice: 'Đầm peplum xếp ly hoặc đầm dáng suông chữ A chất liệu dày dặn vừa tôn dáng thanh lịch vừa giấu bụng hoàn hảo.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm Peplum dáng dài xếp ly eo quý phái', keyword: 'đầm peplum sang trọng' },
+                        { type: 'Phụ kiện', name: 'Túi xách cầm tay đính đá sang trọng', keyword: 'túi xách dự tiệc' }
+                    ]
+                },
+                'pear': {
+                    advice: 'Đầm cổ yếm dáng xòe giúp tôn trọn bờ vai thon thả và che đi phần thân dưới tròn trịa của dáng người quả lê.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm lụa cổ yếm dáng xòe nhẹ thướt tha', keyword: 'đầm cổ yếm dáng xoè' },
+                        { type: 'Phụ kiện', name: 'Khuyên tai ngọc trai đính đá lấp lánh', keyword: 'khuyên tai ngọc trai' }
+                    ]
+                },
+                'thin': {
+                    advice: 'Đầm voan tơ nhiều tầng bồng bềnh xếp ly tinh tế sẽ giúp bạn thêm phần đẫy đà, mềm mại khi dự tiệc.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm tơ organza xếp tầng bay bổng', keyword: 'đầm tơ xếp ly' },
+                        { type: 'Phụ kiện', name: 'Sandal cao gót quai mảnh thanh mảnh', keyword: 'giày sandal quai mảnh cao gót' }
+                    ]
+                }
+            },
+            'work': {
+                'short': {
+                    advice: 'Sơ vin áo sơ mi vừa vặn cùng quần tây ống loe cạp cao tạo đường cong tự nhiên và mang lại đôi chân dài miên man.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo sơ mi lụa cổ đức công sở cao cấp', keyword: 'áo sơ mi lụa công sở' },
+                        { type: 'Quần/Váy', name: 'Quần tây ống loe nhẹ cạp cao tôn dáng', keyword: 'quần tây ống loe' }
+                    ]
+                },
+                'belly': {
+                    advice: 'Chân váy chữ A cạp cao kết hợp áo sơ mi cổ nơ voan nhẹ, sơ vin lỏng nhẹ che bụng cực tốt mà vẫn thanh lịch.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo sơ mi voan lụa cổ nơ điệu đà', keyword: 'áo sơ mi cổ nơ' },
+                        { type: 'Quần/Váy', name: 'Chân váy chữ A cạp cao xếp ly nhẹ', keyword: 'chân váy chữ A công sở' }
+                    ]
+                },
+                'pear': {
+                    advice: 'Chọn áo kiểu cổ V để nhấn vào xương quai xanh, đi cùng chân váy midi xếp ly đứng phom che khuyết điểm đùi.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo kiểu cổ V xếp nếp tay bồng nhẹ', keyword: 'áo kiểu cổ V nữ công sở' },
+                        { type: 'Quần/Váy', name: 'Chân váy midi xếp ly dáng dài lịch sự', keyword: 'chân váy xếp ly dáng dài' }
+                    ]
+                },
+                'thin': {
+                    advice: 'Áo Blazer độn vai phối cùng quần tây baggy sáng màu mang lại phong thái đĩnh đạc và đầy đặn cho cô nàng mảnh khảnh.',
+                    items: [
+                        { type: 'Áo khoác', name: 'Áo blazer dáng đứng phong cách Hàn Quốc', keyword: 'áo blazer nữ Hàn Quốc' },
+                        { type: 'Quần/Váy', name: 'Quần tây dáng baggy cạp cao tôn dáng', keyword: 'quần tây baggy' }
+                    ]
+                }
+            },
+            'travel': {
+                'short': {
+                    advice: 'Set đồ hai dây hoa nhí cùng quần short giúp bạn trông cực kỳ năng động, trẻ trung và tôn chiều cao khi lên hình.',
+                    items: [
+                        { type: 'Bộ đồ', name: 'Set áo hai dây & quần short hoa nhí du lịch', keyword: 'set váy hoa nhí đi du lịch' },
+                        { type: 'Phụ kiện', name: 'Mũ cói vintage rộng vành đi biển', keyword: 'mũ cói đi biển nữ' }
+                    ]
+                },
+                'belly': {
+                    advice: 'Đầm maxi hai dây dáng suông rộng rãi hoặc đầm trễ vai xếp ly bèo nhún vừa thoải mái vừa giấu eo tối đa.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm maxi dáng suông rủ mềm mát mẻ', keyword: 'đầm maxi dáng suông đi biển' },
+                        { type: 'Phụ kiện', name: 'Kính râm gọng kim loại chống UV', keyword: 'kính râm nữ thời trang' }
+                    ]
+                },
+                'pear': {
+                    advice: 'Phối quần culottes linen ống rộng cùng áo croptop khoe trọn vòng 2 con kiến, che hoàn hảo hông quả lê.',
+                    items: [
+                        { type: 'Áo lẻ', name: 'Áo hai dây thun tăm co giãn dáng ngắn', keyword: 'áo hai dây ôm' },
+                        { type: 'Quần/Váy', name: 'Quần culottes linen ống rộng nhẹ mát', keyword: 'quần culottes linen ống rộng' }
+                    ]
+                },
+                'thin': {
+                    advice: 'Đầm maxi nhiều tầng xoè rộng bồng bềnh mang sắc màu tươi sáng tạo cảm giác đầy đặn, rạng ngời dưới nắng.',
+                    items: [
+                        { type: 'Đầm', name: 'Đầm maxi voan tơ xếp ly bèo nhún bồng bềnh', keyword: 'đầm maxi voan tơ' },
+                        { type: 'Phụ kiện', name: 'Sandal quai mảnh phong cách boho', keyword: 'sandal đi biển nữ' }
+                    ]
+                }
+            }
+        };
+
+        // Style presets mapping
+        const styleDatabase = {
+            'boss': {
+                name: 'Tổng tài (CEO)',
+                adviceSuffix: 'theo phong cách Tổng tài thần thái, đĩnh đạc và uy quyền',
+                keywordSuffix: 'sang trọng tinh tế công sở',
+                nameSuffix: 'phom đứng tôn dáng'
+            },
+            'princess': {
+                name: 'Công chúa',
+                adviceSuffix: 'phối theo phong cách Công chúa ngọt ngào, tiểu thư bánh bèo đáng yêu',
+                keywordSuffix: 'tiểu thư công chúa dễ thương bánh bèo',
+                nameSuffix: 'dáng xoè tiểu thư ngọt ngào'
+            },
+            'elegant': {
+                name: 'Sang chảnh',
+                adviceSuffix: 'mang hơi hướng Sang chảnh, kiêu sa thời thượng và cực kỳ thu hút ánh nhìn',
+                keywordSuffix: 'sang chảnh quyến rũ hotgirl',
+                nameSuffix: 'thiết kế cao cấp sang chảnh'
+            },
+            'vintage': {
+                name: 'Cổ điển (Vintage)',
+                adviceSuffix: 'phối nhẹ nhàng theo hướng Cổ điển (Vintage) thanh nhã, hoài niệm đầy chất thơ',
+                keywordSuffix: 'vintage cổ điển retro',
+                nameSuffix: 'họa tiết vintage nhẹ nhàng'
+            }
+        };
+
+        // Color tone presets mapping
+        const colorDatabase = {
+            'pastel': {
+                name: 'tông màu Pastel ngọt ngào nhã nhặn',
+                keywordSuffix: 'màu pastel nhẹ nhàng ngọt ngào'
+            },
+            'neutral': {
+                name: 'tông màu Trung tính thanh lịch (Be/Kem/Nâu)',
+                keywordSuffix: 'màu be kem trung tính'
+            },
+            'monochrome': {
+                name: 'tông màu Tối giản (Trắng/Đen/Xám)',
+                keywordSuffix: 'màu đen trắng tối giản monochrome'
+            },
+            'vibrant': {
+                name: 'tông màu Rực rỡ nổi bật đầy năng lượng',
+                keywordSuffix: 'màu sáng nổi bật cá tính'
+            },
+            'warm': {
+                name: 'tông màu Trầm ấm (Đỏ gạch/Cam đất/Nâu ấm)',
+                keywordSuffix: 'màu cam đất đỏ gạch trầm ấm mùa thu'
+            }
+        };
+
+        // State initialization
+        let selectedLocation = 'wedding'; 
+        let selectedBody = 'belly'; 
+        let selectedStyle = 'elegant'; 
+        let selectedColor = 'pastel'; // default select Pastel
+
+        // Query elements
+        const locationButtons = document.querySelectorAll('.location-btn');
+        const bodyButtons = document.querySelectorAll('.body-btn');
+        const styleButtons = document.querySelectorAll('.style-btn');
+        const colorButtons = document.querySelectorAll('.color-btn');
+        const customInput = document.getElementById('custom-style-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const aiAdviceText = document.getElementById('ai-advice-text');
+        const itemsListContainer = document.getElementById('items-list-container');
+
+        // Setup Location Click Handler
+        locationButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                locationButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedLocation = btn.dataset.value;
+            });
+        });
+
+        // Setup Body Click Handler
+        bodyButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                bodyButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedBody = btn.dataset.value;
+            });
+        });
+
+        // Setup Style Click Handler
+        styleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                styleButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedStyle = btn.dataset.value;
+            });
+        });
+
+        // Setup Color Click Handler
+        colorButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                colorButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedColor = btn.dataset.value;
+            });
+        });
+
+        // Generate recommendations
+        generateBtn.addEventListener('click', () => {
+            const recommendation = outfitDatabase[selectedLocation]?.[selectedBody];
+            if (!recommendation) return;
+
+            const styleInfo = styleDatabase[selectedStyle];
+            const colorInfo = colorDatabase[selectedColor];
+            const customVal = customInput.value.trim();
+
+            // Build Advice text
+            let finalAdvice = recommendation.advice;
+            if (styleInfo) {
+                finalAdvice += ` Bộ trang phục được tinh chỉnh ${styleInfo.adviceSuffix}.`;
+            }
+            if (colorInfo) {
+                finalAdvice += ` Kết hợp cùng ${colorInfo.name} làm chủ đạo.`;
+            }
+            if (customVal) {
+                finalAdvice += ` Tích hợp thêm yêu cầu cá nhân của bạn: "${customVal}".`;
+            }
+
+            // Update Advice
+            aiAdviceText.textContent = finalAdvice;
+
+            // Clear and build new items list
+            itemsListContainer.innerHTML = '';
+            recommendation.items.forEach(item => {
+                let displayItemName = item.name;
+                let searchKeyword = item.keyword;
+
+                if (styleInfo) {
+                    displayItemName = `${item.name} (${styleInfo.nameSuffix})`;
+                    searchKeyword += ` ${styleInfo.keywordSuffix}`;
+                }
+                if (colorInfo) {
+                    searchKeyword += ` ${colorInfo.keywordSuffix}`;
+                }
+                if (customVal) {
+                    searchKeyword += ` ${customVal}`;
+                }
+
+                const shopeeSearchUrl = `https://shopee.vn/search?keyword=${encodeURIComponent(searchKeyword)}`;
+                
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <span class="item-type">${item.type}</span>
+                        <span class="item-name">${displayItemName}</span>
+                    </div>
+                    <a href="${shopeeSearchUrl}" target="_blank" class="shopee-link">Mua Shopee 🛒</a>
+                `;
+                itemsListContainer.appendChild(card);
+            });
+
+            // Smooth reveal
+            resultsContainer.classList.add('visible');
+            
+            // Auto scroll to results smoothly
+            setTimeout(() => {
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+
+        // Automatically trigger initially to render default selection
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector(`.location-btn[data-value="${selectedLocation}"]`)?.classList.add('active');
+            document.querySelector(`.body-btn[data-value="${selectedBody}"]`)?.classList.add('active');
+            document.querySelector(`.style-btn[data-value="${selectedStyle}"]`)?.classList.add('active');
+            document.querySelector(`.color-btn[data-value="${selectedColor}"]`)?.classList.add('active');
+            generateBtn.click();
+        });
+    </script>
+</body>
+</html>
